@@ -1,0 +1,28 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2022", "DOM"],
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"resolveJsonModule": true,
+		"esModuleInterop": true,
+		"baseUrl": ".",
+		"paths": {
+			"@shared/*": ["packages/shared/*"],
+			"@orchestrator/*": ["packages/orchestrator/*"],
+			"@adapters/*": ["packages/adapters/*"],
+			"@infra/*": ["packages/infra/*"],
+			"@zdcc/orchestrator": ["packages/orchestrator/src"],
+			"@zdcc/adapter-zendesk": ["packages/adapters/zendesk/src"],
+			"@zdcc/adapter-mixpanel-mcp": ["packages/adapters/mixpanel-mcp/src"],
+			"@zdcc/adapter-openai": ["packages/adapters/openai/src"],
+			"@zdcc/adapter-zd-requester-fixer": ["packages/adapters/scripts/zd-requester-fixer/src"],
+			"@zdcc/shared-utils": ["packages/shared/utils/src"],
+			"@zdcc/shared-types": ["packages/shared/types/src"]
+		},
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true
+	}
+}

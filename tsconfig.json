@@ -1,0 +1,15 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "packages/shared/types" },
+		{ "path": "packages/shared/utils" },
+		{ "path": "packages/orchestrator" },
+		{ "path": "packages/adapters/zendesk" },
+		{ "path": "packages/adapters/mixpanel-mcp" },
+		{ "path": "packages/adapters/openai" },
+		{ "path": "packages/adapters/scripts/zd-requester-fixer" },
+		{ "path": "packages/infra/jobs" },
+		{ "path": "packages/infra/telemetry" },
+		{ "path": "packages/infra/feature-flags" }
+	]
+}

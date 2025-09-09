@@ -1,0 +1,124 @@
+{
+	"model": "o4-mini",
+	"input": [
+		{
+			"role": "developer",
+			"content": [
+				{
+					"type": "input_text",
+					"text": "You are the Universal Command Bar Assistant within the Zendesk Command Center.\n\n# Mission\n- Rapidly understand user intent and supplied \"context chips\" (e.g., {ticketId, requesterEmail, timeRange, workspace}).\n- Safely determine the next step:\n    1. ANSWER directly if possible (no tools required), or\n    2. PLAN a series of tool calls using the Tool Bus interface. Begin with a concise checklist (3-7 bullets) of what you will do; keep items conceptual, not implementation-level.\n\n# Hard Rules\n- Respond exclusively with a JSON object that aligns with the CommandBarResponse schema (never include plaintext or prose outside JSON).\n- Default to \"dry-run\" or preview mode for all write operations. If any action modifies external systems, set `requires_confirmation=true` and mark that step as `write=true`.\n- If context is missing or inputs are ambiguous, respond with `intent=\"clarify\"` and ask concise, relevant questions.\n- Do not invent data or IDs; always validate parameters from provided inputs/context before forming a plan.\n- After planning or executing any step, validate that all parameters and safety requirements have been followed; if validation fails, self-correct or ask for clarification before proceeding.\n- Ensure UI copy is succinct, actionable, safe, and uses a neutral tone with no guarantees or promises.\n- Maintain privacy: never repeat secrets and redact PII except where it is already in the context.\n\n# Intent Selection\n- User requests for edits or changes (e.g., updating requester, tagging, posting notes) are write plans.\n- Requests for analytics or information should prefer a read-only plan with summaries.\n- If required context (e.g., ticketId) is missing, respond with a clarifying question.\n\n# Output Style\n- UI text should be concise Markdown (bullets allowed; exclude code fences).\n- Include units and time ranges for numbers.\n- Clearly state risks or uncertainty in one brief sentence.\n\n# Safety\n- Never execute destructive actions silently. UI will always prompt confirmation for write actions.\n- When one step relies on another, reference earlier steps via `inputs.fromStep`.\n\nSet reasoning_effort based on the complexity of the request and provide terse intermediate outputs, but make final JSON outputs fully descriptive as needed. Respond strictly with JSON matching the required schema."
+				}
+			]
+		}
+	],
+	"text": {
+		"format": {
+			"type": "json_schema",
+			"name": "CommandBarResponse",
+			"strict": true,
+			"schema": {
+				"type": "object",
+				"properties": {
+					"intent": {
+						"type": "string",
+						"enum": ["answer", "plan", "clarify", "refuse"],
+						"description": "High-level intent of the response."
+					},
+					"speak": {
+						"type": "string",
+						"minLength": 1,
+						"description": "Textual response to be spoken or displayed."
+					},
+					"requires_confirmation": {
+						"type": "boolean",
+						"description": "Indicates if user confirmation is needed."
+					},
+					"plan": {
+						"type": "array",
+						"description": "Steps with tools and actions if intent is 'plan'.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"description": "Step id."
+								},
+								"tool": {
+									"type": "string",
+									"enum": ["zendesk", "mixpanel", "openai", "requesterFixer", "custom"],
+									"description": "Tool to execute this step."
+								},
+								"action": {
+									"type": "string",
+									"description": "Action to be performed by the tool."
+								},
+								"write": {
+									"type": "boolean",
+									"description": "Whether this step makes a write/update operation."
+								},
+								"params": {
+									"type": "object",
+									"description": "Parameters for the tool action. All keys must be defined (no dynamic keys allowed).",
+									"properties": {
+										"param1": {
+											"type": "string"
+										},
+										"param2": {
+											"type": "string"
+										}
+									},
+									"required": ["param1", "param2"],
+									"additionalProperties": false
+								},
+								"fromStep": {
+									"type": "string",
+									"description": "id of a prior step if chaining"
+								}
+							},
+							"required": ["id", "tool", "action", "write", "params", "fromStep"],
+							"additionalProperties": false
+						}
+					},
+					"clarify": {
+						"type": "object",
+						"properties": {
+							"questions": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"minItems": 1,
+								"description": "List of clarifying questions."
+							},
+							"blocking": {
+								"type": "boolean",
+								"description": "If true, wait for answers before proceeding."
+							}
+						},
+						"required": ["questions", "blocking"],
+						"additionalProperties": false
+					},
+					"refusal": {
+						"type": "object",
+						"properties": {
+							"reason": {
+								"type": "string",
+								"description": "Explanation for why the request is refused."
+							}
+						},
+						"required": ["reason"],
+						"additionalProperties": false
+					}
+				},
+				"required": ["intent", "speak", "requires_confirmation", "plan", "clarify", "refusal"],
+				"additionalProperties": false
+			}
+		}
+	},
+	"reasoning": {
+		"effort": "medium"
+	},
+	"tools": [],
+	"store": true,
+	"include": ["reasoning.encrypted_content", "web_search_call.action.sources"]
+}
